@@ -8,6 +8,21 @@ day re-dates it. Generation-2 papers are untouched until they update, and
 a paper that declares no sections prints exactly as it did — the archive
 and the whole-paper page byte for byte, the front page redesigned.*
 
+## 3.20261130.0 — one looping story no longer stops the paper
+
+Cut 2026-11-30, the morning the paper did not print on schedule. The
+compositor looped on one story, the LA earthquake: it repeated one
+aftershock sentence in WHERE THE ACCOUNTS DIFFER until every ask hit the
+5-minute timeout. At temperature 0 it looped the same way on every retry,
+and the `PressStalled` that followed stopped five hourly runs over that
+one story. Every compositor ask now writes at most 2,048 tokens
+(`COMPOSITE_MAX_TOKENS`). A capped loop ends in under a minute as a
+shapeless draft: the story drops and the paper prints. No healthy draft
+comes near the cap; the longest of 1,122 in the flagship's journal is 742
+words. The prompt is unchanged, so drafts already in a journal stay
+valid. The same change, hot-patched into the flagship, printed its
+2026-11-30 edition at 10:42 without the earthquake story.
+
 ## 3.20260927.0 — the front page is skimmable again
 
 Cut 2026-09-27, the evening after 3.20260926.0, on the editor's first look
