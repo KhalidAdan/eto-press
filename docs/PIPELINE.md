@@ -369,6 +369,15 @@ attributing its own reading is a hallucination surface, not a record.
   (2026-08-02: eight straight 5-minute timeouts printed a 0-story edition,
   which suppressed the email and armed the already-published guard against
   every hourly retry).
+- **Output cap:** every compositor ask, revision passes included, may
+  write at most `COMPOSITE_MAX_TOKENS` (2048). A timeout has to mean the
+  machinery failed, not that one story made the model loop. On 2026-11-30
+  qwen3:8b repeated one aftershock sentence in WHERE THE ACCOUNTS DIFFER
+  until every call timed out, and at temperature 0 it looped the same way
+  on every retry, so `PressStalled` stopped four straight runs over one
+  story. Capped, a loop ends in under a minute with no SOURCES line: a
+  `DraftMalformed` drop, and the paper prints. No healthy draft comes near
+  the cap (1,122 journalled drafts: p99 509 words, max 742).
 
 ### 9. Verify
 

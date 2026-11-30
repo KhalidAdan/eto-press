@@ -27,12 +27,20 @@ export class Ollama extends Effect.Service<Ollama>()("Ollama", {
      * was auditioned in — the 2026-08-01 edition lost four stories to
      * paraphrased "quotes" because production ran the compositor thinking
      * while the audition had it off. Models without a thinking mode reject
-     * the parameter, so a 400 retries once without it. */
+     * the parameter, so a 400 retries once without it.
+     *
+     * `numPredict` caps the completion's length. Without it a model that
+     * loops writes until the 5-minute timeout, and at temperature 0 it
+     * loops the same way on every retry. */
     const chat = (
       model: string,
       prompt: string,
       unit: string,
-      opts?: { readonly numCtx?: number; readonly think?: boolean }
+      opts?: {
+        readonly numCtx?: number
+        readonly think?: boolean
+        readonly numPredict?: number
+      }
     ) =>
       Effect.gen(function* () {
         const ask = (withThink: boolean) =>
@@ -45,7 +53,8 @@ export class Ollama extends Effect.Service<Ollama>()("Ollama", {
                 ...(withThink && opts?.think !== undefined ? { think: opts.think } : {}),
                 options: {
                   temperature: 0,
-                  ...(opts?.numCtx ? { num_ctx: opts.numCtx } : {})
+                  ...(opts?.numCtx ? { num_ctx: opts.numCtx } : {}),
+                  ...(opts?.numPredict ? { num_predict: opts.numPredict } : {})
                 }
               })
             )

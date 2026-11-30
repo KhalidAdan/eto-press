@@ -9,18 +9,24 @@ import { describe, expect, it } from "vitest"
 import { COMPOSITE_MODEL, MATCH_MODEL } from "../src/config.js"
 import {
   makeOllamaProvider,
+  COMPOSITE_MAX_TOKENS,
   COMPOSITE_PROMPT_HASH,
   SAME_EVENT_PROMPT_HASH
 } from "../src/inference-ollama.js"
 import { Ollama } from "../src/ollama.js"
 
+type ChatOpts = { readonly numCtx?: number; readonly think?: boolean; readonly numPredict?: number }
+
 const fakeOllama = (opts: {
   readonly reply?: (model: string, prompt: string) => string
   readonly installed?: ReadonlyArray<{ name: string; digest: string }>
+  readonly asked?: (chatOpts: ChatOpts | undefined) => void
 }): Ollama =>
   ({
-    chat: (model: string, prompt: string) =>
-      Effect.succeed(opts.reply?.(model, prompt) ?? ""),
+    chat: (model: string, prompt: string, _unit: string, chatOpts?: ChatOpts) => {
+      opts.asked?.(chatOpts)
+      return Effect.succeed(opts.reply?.(model, prompt) ?? "")
+    },
     installedModels: Effect.succeed(
       opts.installed ?? [
         { name: MATCH_MODEL, digest: "sha256:aaa" },
@@ -152,6 +158,30 @@ describe("composite", () => {
     )
     expect(prompt).toContain("EDITOR'S NOTES")
     expect(prompt).toContain("fix the quote")
+  })
+
+  it("caps the compositor's output on every pass, revisions included", () => {
+    const seen: Array<ChatOpts | undefined> = []
+    const fake = fakeOllama({ reply: () => shaped, asked: (o) => seen.push(o) })
+    withProvider(fake, (api) =>
+      api.composite(accounts, { attempt: 0, revisionNotes: undefined, unit: "composite x" })
+    )
+    withProvider(fake, (api) =>
+      api.composite(accounts, { attempt: 1, revisionNotes: "fix the quote", unit: "composite x" })
+    )
+    expect(seen.map((o) => o?.numPredict)).toEqual([COMPOSITE_MAX_TOKENS, COMPOSITE_MAX_TOKENS])
+  })
+
+  it("reads a loop cut off at the cap as shapeless, so the story drops instead of stalling", () => {
+    // The 2026-11-30 shape: a sound start, then one sentence forever, no SOURCES.
+    const looped =
+      "HEADLINE: Magnitude 5 earthquake hits LA area\n\nBODY:\nIt shook.\n\n" +
+      "WHERE THE ACCOUNTS DIFFER:\n" +
+      "The Guardian and CBS News report a 4.6 aftershock, while ABC News and FOX News report a 4.6 aftershock. ".repeat(200)
+    const draft = withProvider(fakeOllama({ reply: () => looped }), (api) =>
+      api.composite(accounts, { attempt: 0, revisionNotes: undefined, unit: "composite x" })
+    )
+    expect(draft).toBeNull()
   })
 })
 

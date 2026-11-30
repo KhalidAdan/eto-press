@@ -126,6 +126,15 @@ export const COMPOSITE_PROMPT_HASH = createHash("sha256")
 
 const ACCOUNT_TEXT_CAP = 4000
 
+/** The most a compositor ask may write, in tokens. On 2026-11-30 qwen3:8b
+ * looped on the LA-earthquake story, repeating one aftershock sentence in
+ * WHERE THE ACCOUNTS DIFFER until every call hit the 5-minute timeout, and
+ * the resulting PressStalled stopped four straight runs. Capped, a loop
+ * ends in under a minute with no SOURCES line, which parses as a shapeless
+ * draft: that story drops and the paper prints. No healthy draft comes
+ * near the cap (1,122 journalled qwen3:8b drafts: p99 509 words, max 742). */
+export const COMPOSITE_MAX_TOKENS = 2048
+
 export const compositePrompt = (
   accounts: ReadonlyArray<CompositeAccount>
 ): string =>
@@ -244,7 +253,8 @@ export const makeOllamaProvider: Effect.Effect<InferenceApi, never, Ollama> =
       return ollama
         .chat(COMPOSITE_MODEL, prompt, opts.unit, {
           numCtx: COMPOSITE_NUM_CTX,
-          think: false
+          think: false,
+          numPredict: COMPOSITE_MAX_TOKENS
         })
         .pipe(Effect.map((raw) => parseDraft(raw, opts.attempt)))
     }
