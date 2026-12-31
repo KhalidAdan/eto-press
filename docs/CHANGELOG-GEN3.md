@@ -8,6 +8,21 @@ day re-dates it. Generation-2 papers are untouched until they update, and
 a paper that declares no sections prints exactly as it did — the archive
 and the whole-paper page byte for byte, the front page redesigned.*
 
+## 3.20261231.0 — a big news day no longer stops the paper
+
+Cut 2026-12-31, after the strikes on Cuba kept the paper from printing on
+2026-12-29 and 30 and held it until 9:17 on the 31st. The prefilter's
+tripwire stopped the press whenever candidate pairs passed 20 per news
+item. That was meant to catch a broken prefilter, but a morning when every
+outlet covers one story passes it too, as the election did on 2026-11-04,
+05 and 06. The press now stops only when candidates also exceed 15% of all
+cross-outlet pairs: those mornings kept 3.2% to 7.2%, a prefilter that has
+stopped filtering keeps most of them. `FunnelAnomalous` now logs its
+numbers and its reason. A morning like these has far more pairs to judge
+(40,298 on the 30th, against 5,191 on an ordinary 28th), so it prints late
+rather than not at all. The same change, hand-installed in the flagship,
+is what prints there until it moves to this release.
+
 ## 3.20261130.0 — one looping story no longer stops the paper
 
 Cut 2026-11-30, the morning the paper did not print on schedule. The
