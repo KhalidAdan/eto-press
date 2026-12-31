@@ -29,7 +29,7 @@ import { buildClusters, persistClusters } from "./cluster.js"
 import { compositeStory } from "./composite.js"
 import { judgePairs } from "./judge.js"
 import { nominateBelowTheFold } from "./nominate.js"
-import { candidatePairs, crossOutletPairCount } from "./prefilter.js"
+import { candidatePairs, crossOutletPairCount, funnelAnomaly } from "./prefilter.js"
 import {
   balanceNoteFor,
   dropAlreadyPrinted,
@@ -80,18 +80,12 @@ const edition = (day: Day) =>
     )
 
     // Tripwire: cheap sanity beats expensive garbage.
-    if (news.length > 20 && pairs.length === 0) {
-      return yield* new FunnelAnomalous({
-        items: news.length,
-        candidatePairs: 0,
-        reason: "many news items but zero candidate pairs — prefilter broken?"
-      })
-    }
-    if (pairs.length > news.length * 20) {
+    const anomaly = funnelAnomaly(news.length, pairs.length, total)
+    if (anomaly !== null) {
       return yield* new FunnelAnomalous({
         items: news.length,
         candidatePairs: pairs.length,
-        reason: "candidate pairs vastly exceed profile — prefilter broken?"
+        reason: anomaly
       })
     }
 

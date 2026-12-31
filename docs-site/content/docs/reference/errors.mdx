@@ -18,7 +18,7 @@ brief quietly and honestly.**
 | `ModelMissing` | preflight | A model the inference provider is configured with isn't installed. `eto models pull` restores it. |
 | `ModelDrifted` | preflight | An installed model's digest no longer matches `models.lock.json`. An `ollama pull` must never silently change the paper's mind; re-pinning is deliberate (`eto models pin`). |
 | `BriefAlreadyPublished` | archive | Today's file already exists when the archive write reaches it. A retry that gets this far is finished, not broken. |
-| `FunnelAnomalous` | prefilter | More than 20 news items but zero candidate pairs, or candidate pairs over 20× the news items. Misconfiguration, caught before model time is spent. |
+| `FunnelAnomalous` | prefilter | More than 20 news items but zero candidate pairs, or candidate pairs over both 20× the news items and 15% of all cross-outlet pairs. Misconfiguration, caught before model time is spent. |
 | `VerdictsSuspicious` | judge | The first hundred fresh verdicts (cached ones don't count) were unanimous. A one-sided stream means a broken prompt or model, not a quiet news day. |
 | `PressStalled` | composite | The compositor stopped answering after retries. The press stops loudly rather than absorbing timeouts as story drops and printing a hollow edition. |
 
