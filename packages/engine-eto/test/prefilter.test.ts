@@ -5,7 +5,12 @@
  */
 import { describe, expect, it } from "vitest"
 import type { Item } from "@eto-press/platform/normalize"
-import { candidatePairs, capTokens } from "../src/prefilter.js"
+import {
+  candidatePairs,
+  capTokens,
+  crossOutletPairCount,
+  funnelAnomaly
+} from "../src/prefilter.js"
 
 let nextId = 1
 const item = (outlet: string, title: string, summary = ""): Item => ({
@@ -69,5 +74,45 @@ describe("candidatePairs", () => {
   it("filters unrelated cross-outlet pairs", () => {
     const pairs = candidatePairs([vegasBuffet, wildfires])
     expect(pairs).toHaveLength(0)
+  })
+})
+
+describe("funnelAnomaly", () => {
+  // Real funnels from the flagship's logs: [news, candidates, cross-outlet pairs].
+  it.each([
+    ["an ordinary morning (2026-12-28)", 708, 5191, 234153],
+    ["the election (2026-11-04)", 1055, 24995, 531132],
+    ["the election's widest funnel (2026-11-05)", 1620, 65949, 1249264],
+    ["the day after (2026-11-06)", 1530, 41437, 1114090],
+    ["the strikes on Cuba (2026-12-29)", 874, 25289, 361472],
+    ["the strikes, day two (2026-12-30)", 1179, 40298, 658537]
+  ])("prints on %s", (_, news, candidates, cross) => {
+    expect(funnelAnomaly(news, candidates, cross)).toBeNull()
+  })
+
+  it("stops when the prefilter finds nothing", () => {
+    expect(funnelAnomaly(708, 0, 234153)).toContain("zero candidate pairs")
+    expect(funnelAnomaly(20, 0, 150)).toBeNull()
+  })
+
+  it("stops when the prefilter lets most pairs through", () => {
+    expect(funnelAnomaly(708, 234153, 234153)).toContain("100.0%")
+    expect(funnelAnomaly(708, 40000, 234153)).toContain("17.1%")
+  })
+
+  it("lets a small paper through whatever its share", () => {
+    expect(funnelAnomaly(40, 700, 700)).toBeNull()
+  })
+
+  it("stops on a real corpus whose every item shares two boilerplate words", () => {
+    // The failure the tripwire exists for: a feed quirk or a lost stopword
+    // puts the same capitalized tokens in every item.
+    const items = Array.from({ length: 60 }, (_, i) =>
+      item(`Outlet ${i % 12}`, `Morning Edition: story number ${i}`)
+    )
+    const pairs = candidatePairs(items)
+    const cross = crossOutletPairCount(items)
+    expect(pairs).toHaveLength(cross)
+    expect(funnelAnomaly(items.length, pairs.length, cross)).not.toBeNull()
   })
 })

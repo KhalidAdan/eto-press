@@ -1,6 +1,6 @@
 import { Effect } from "effect"
 import { describe, expect, it } from "vitest"
-import { BriefUnverifiable } from "../src/errors.js"
+import { BriefUnverifiable, FunnelAnomalous } from "../src/errors.js"
 
 describe("BriefUnverifiable", () => {
   it("is a tagged error carrying the cluster and its violations", () => {
@@ -22,5 +22,20 @@ describe("BriefUnverifiable", () => {
       )
     )
     expect(recovered).toBe("dropped: 1 violation(s)")
+  })
+})
+
+describe("FunnelAnomalous", () => {
+  it("says its numbers and its reason, because the log prints the message", () => {
+    const err = new FunnelAnomalous({
+      items: 708,
+      candidatePairs: 234153,
+      reason: "the prefilter kept 100.0% of all cross-outlet pairs"
+    })
+    expect(err._tag).toBe("FunnelAnomalous")
+    expect(err.message).toBe(
+      "708 news items, 234153 candidate pairs: " +
+        "the prefilter kept 100.0% of all cross-outlet pairs"
+    )
   })
 })

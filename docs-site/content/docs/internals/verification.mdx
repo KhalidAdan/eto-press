@@ -66,8 +66,8 @@ Statistical self-checks that abort a morning early when a stage's output
 succeeded:
 
 - `FunnelAnomalous` — more than 20 news items but zero candidate pairs, or
-  candidate pairs exceeding 20× the news items. A broken prefilter, caught
-  before model time.
+  candidate pairs exceeding both 20× the news items and 15% of all
+  cross-outlet pairs. A broken prefilter, caught before model time.
 - `VerdictsSuspicious` — the first hundred *fresh* verdicts (cached ones
   do not count) unanimous. A broken prompt teaches nothing for twenty more
   minutes; stop now.

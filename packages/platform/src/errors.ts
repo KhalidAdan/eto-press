@@ -143,4 +143,16 @@ export class FunnelAnomalous extends Data.TaggedError("FunnelAnomalous")<{
   readonly items: number
   readonly candidatePairs: number
   readonly reason: string
-}> {}
+}> {
+  // Fatal, so the log prints the message: give the numbers and the reason
+  // (the 2026-12-29 log said only "An error has occurred").
+  constructor(args: {
+    readonly items: number
+    readonly candidatePairs: number
+    readonly reason: string
+  }) {
+    super(args)
+    this.message =
+      `${args.items} news items, ${args.candidatePairs} candidate pairs: ${args.reason}`
+  }
+}

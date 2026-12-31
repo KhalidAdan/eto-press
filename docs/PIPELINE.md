@@ -181,9 +181,14 @@ model ran).
   data that is cheaper to recompute than to invalidate is how journals rot.
 - **Fails with:** nothing (a bug here is a bug, not a runtime failure).
 - **Tripwire:** if the funnel numbers are off profile — more than 20 news
-  items yielding 0 candidate pairs, or candidates exceeding 20× the news
-  item count — abort with `FunnelAnomalous` (items, candidatePairs, reason)
-  before spending model time. Cheap sanity beats expensive garbage.
+  items yielding 0 candidate pairs, or candidates exceeding both 20× the
+  news item count and 15% of all cross-outlet pairs — abort with
+  `FunnelAnomalous` (items, candidatePairs, reason) before spending model
+  time. Cheap sanity beats expensive garbage. Both limits, because a day
+  when every outlet covers one story also passes 20× (the election,
+  2026-11-04 to 06; the strikes on Cuba, 2026-12-29 and 30): those mornings kept
+  3.2% to 7.2% of pairs, a prefilter that stopped filtering keeps most of
+  them.
 
 ### 4. Judge pairs
 

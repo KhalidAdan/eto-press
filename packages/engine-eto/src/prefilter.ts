@@ -58,6 +58,41 @@ export const candidatePairs = (
   return pairs
 }
 
+/** The tripwire's two limits on too many candidates; both must be passed.
+ *
+ * Pairs per item alone cannot tell a broken prefilter from a day when every
+ * outlet covers one story: it stopped the paper on 2026-11-04, 05 and 06
+ * (the election) and on 2026-12-29 and 30 (the strikes on Cuba). The share
+ * of all cross-outlet pairs can. Those mornings kept 3.2% to 7.2%; a
+ * prefilter that has stopped filtering keeps most of them.
+ *
+ * The per-item limit stays because a small paper's share runs high on
+ * healthy mornings, when the judge's work is small anyway. */
+export const MAX_PAIRS_PER_ITEM = 20
+export const MAX_PAIR_SHARE = 0.15
+
+/** Why the funnel numbers look broken, or null when they are plausible. */
+export const funnelAnomaly = (
+  items: number,
+  candidates: number,
+  crossOutletPairs: number
+): string | null => {
+  if (items > 20 && candidates === 0) {
+    return "many news items but zero candidate pairs — prefilter broken?"
+  }
+  if (
+    candidates > items * MAX_PAIRS_PER_ITEM &&
+    candidates > crossOutletPairs * MAX_PAIR_SHARE
+  ) {
+    const share = ((100 * candidates) / crossOutletPairs).toFixed(1)
+    return (
+      `the prefilter kept ${share}% of all cross-outlet pairs ` +
+      `(limit ${MAX_PAIR_SHARE * 100}%) — prefilter broken?`
+    )
+  }
+  return null
+}
+
 /** Total cross-outlet pair count, for the funnel report and tripwire. */
 export const crossOutletPairCount = (items: ReadonlyArray<Item>): number => {
   let n = 0
